@@ -46,7 +46,7 @@ setlocal EnableDelayedExpansion
 :: Get the current code page
 (for /f "tokens=2 delims=:" %%a in ('""!SystemRoot!\System32\chcp.com""') do set "OLD_CP=%%a") <nul
 :: Switch to code page 65001 for UTF-8
-"!SystemRoot!\System32\chcp.com" 65001 >nul
+"!SystemRoot!\System32\chcp.com" 65001 <nul >nul
 if not defined TEMP (
     echo(Fatal: TEMP environment variable is not defined.>&2
     endlocal & endlocal & exit /b 1
