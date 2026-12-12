@@ -727,7 +727,7 @@ if /i "!UNREN_START_ARG3!" == "-d" (
     set "DEBUGLEVEL=1"
     set "NOCLS=1"
     echo("!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,5000)" >> "!UNRENLOG!"
-    "!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,5000)" <nul 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
+    "!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,5000)" 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
 )
 if /i "!UNREN_START_ARG3!" == "-dd" (
     echo(on
@@ -735,7 +735,7 @@ if /i "!UNREN_START_ARG3!" == "-dd" (
     set "DEBUGLEVEL=2"
     set "NOCLS=1"
     echo("!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,9000)" >> "!UNRENLOG!"
-    "!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,9000)" <nul 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
+    "!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,9000)" 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
 )
 
 
@@ -966,6 +966,7 @@ if "!PYTHONMAJOR!" == "3" (
     set "unren_pymin="
     set "unren_pymin_ok="
 )
+"!PYTHONGAME!" -E -c "import os;print('UNREN_INPUT_POSITION',os.lseek(0,0,1))"
 call :CheckRenPyVersion
 
 
@@ -1443,11 +1444,14 @@ echo(       -) !CYA!!choice-.%LNG%!!RES!
 echo.
 echo(       x) !YEL!!choicex.%LNG%!!RES!
 
+"!PYTHONGAME!" -E -c "import os;print('UNREN_INPUT_POSITION',os.lseek(0,0,1))"
 :: Reading the selection
 echo.
 echo.
 set "OPTIONS="
 set /p "OPTIONS=!mquest.%LNG%!"
+echo(UNREN_MENU_READ=[!OPTIONS!]
+"!PYTHONGAME!" -E -c "import os;print('UNREN_INPUT_POSITION',os.lseek(0,0,1))"
 if not defined OPTIONS set "OPTIONS=!MDEFS2!"
 set "OPTIONS=!OPTIONS: =!"
 
@@ -5330,7 +5334,7 @@ if "!unren_need_choiceex!" == "1" (
         set "UNREN_B64_SRC=!choiceEx!.b64"
         set "UNREN_B64_DST=!choiceEx!.tmp"
         echo("!PWRSHELL!" -NoProfile -Command "& { [IO.File]::WriteAllBytes($env:UNREN_B64_DST, [Convert]::FromBase64String([IO.File]::ReadAllText($env:UNREN_B64_SRC)))}" >> "!UNRENLOG!"
-        "!PWRSHELL!" -NoProfile -Command "& { [IO.File]::WriteAllBytes($env:UNREN_B64_DST, [Convert]::FromBase64String([IO.File]::ReadAllText($env:UNREN_B64_SRC)))}" <nul 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
+        "!PWRSHELL!" -NoProfile -Command "& { [IO.File]::WriteAllBytes($env:UNREN_B64_DST, [Convert]::FromBase64String([IO.File]::ReadAllText($env:UNREN_B64_SRC)))}" 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
         set "UNREN_B64_SRC="
         set "UNREN_B64_DST="
     )
@@ -5437,7 +5441,7 @@ if not exist "!f2expand!.b64" (
         set "UNREN_B64_SRC=!f2expand!.b64"
         set "UNREN_B64_DST=!f2expand!.tmp"
         echo("!PWRSHELL!" -NoProfile -Command "& { [IO.File]::WriteAllBytes($env:UNREN_B64_DST, [Convert]::FromBase64String([IO.File]::ReadAllText($env:UNREN_B64_SRC)))}" >> "!UNRENLOG!"
-        "!PWRSHELL!" -NoProfile -Command "& { [IO.File]::WriteAllBytes($env:UNREN_B64_DST, [Convert]::FromBase64String([IO.File]::ReadAllText($env:UNREN_B64_SRC)))}" <nul 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
+        "!PWRSHELL!" -NoProfile -Command "& { [IO.File]::WriteAllBytes($env:UNREN_B64_DST, [Convert]::FromBase64String([IO.File]::ReadAllText($env:UNREN_B64_SRC)))}" 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
         set "UNREN_B64_SRC="
         set "UNREN_B64_DST="
     )
