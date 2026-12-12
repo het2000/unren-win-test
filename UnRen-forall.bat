@@ -44,10 +44,12 @@ if "%~1" == "--norelaunch" (
 set "UNREN_EMPTY="
 set "UNREN_PYBOOT=import sys,os,ctypes,runpy;from ctypes import wintypes;c=ctypes.windll.kernel32.GetCommandLineW;c.restype=wintypes.LPWSTR;p=ctypes.windll.shell32.CommandLineToArgvW;p.argtypes=[wintypes.LPCWSTR,ctypes.POINTER(ctypes.c_int)];p.restype=ctypes.POINTER(wintypes.LPWSTR);n=ctypes.c_int();v=p(c(),ctypes.byref(n));a=[v[i] for i in range(n.value)];sys.argv=a[a.index('-c')+2:];sys.stdout=__import__('codecs').getwriter('utf-8')(sys.stdout) if sys.version_info[0]==2 else sys.stdout;sys.stderr=__import__('codecs').getwriter('utf-8')(sys.stderr) if sys.version_info[0]==2 else sys.stderr;sys.path.insert(0,os.path.dirname(sys.argv[0]));runpy.run_path(sys.argv[0],run_name='__main__')"
 setlocal EnableDelayedExpansion
+python -E -c "import os;print('UNREN_STAGE before-chcp',os.lseek(0,0,1))"
 :: Get the current code page
 for /f "tokens=2 delims=:" %%a in ('""!SystemRoot!\System32\chcp.com""') do set "OLD_CP=%%a"
 :: Switch to code page 65001 for UTF-8
 "!SystemRoot!\System32\chcp.com" 65001 >nul
+python -E -c "import os;print('UNREN_STAGE after-chcp',os.lseek(0,0,1))"
 if not defined TEMP (
     echo(Fatal: TEMP environment variable is not defined.>&2
     endlocal & endlocal & exit /b 1
@@ -132,6 +134,7 @@ if exist "!UNREN_CFG!" call :unren_load_config
 :: Defined from external configuration file
 if defined LNG call :lngtest
 
+python -E -c "import os;print('UNREN_STAGE before-language',os.lseek(0,0,1))"
 if not defined LNG call :CheckLanguage
 
 python -E -c "import os;print('UNREN_EARLY call CheckPowershell',os.lseek(0,0,1))"
