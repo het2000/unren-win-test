@@ -27,6 +27,8 @@ HOME = Path(r"C:\test_e2e")
 ASSETS = HOME / "assets"
 RESULTS = []
 SOURCE = ""
+# These sources deliberately retain Python 2 syntax compatibility. They execute
+# in separate processes using each installed Windows interpreter.
 HELPER_CHECKS = r'''
 from __future__ import print_function
 
@@ -681,6 +683,7 @@ def payloads():
     check(cab == 2, "Expected both legacy and modern CAB archives")
     for name in ("unren_rpa.py", "unren_rpyc_runner.py", "wos_decrypt_all.py", "choiceEx.py"):
         check((ASSETS / name).is_file(), "Missing " + name)
+    print("PASS embedded CAB payloads: legacy 2413 + modern 2466", flush=True)
 
 
 def make_rpa(path, version, entries):
@@ -776,7 +779,7 @@ def batch(folder, script, inputs, outside=False, norestart=False):
         index = combined.find(forbidden)
         check(index == -1, forbidden + "\n" + combined[max(0, index - 200):index + 1800])
     check(str(folder) in log, "WORKDIR did not reach log")
-    check("12.12.2026 at 09:08:07" in log, "Localized date/time logging failed")
+    check("\u0441\u0431 12.12.2026 at 09:08:07" in log, "Localized date/time logging failed")
     return text, log
 
 
@@ -785,12 +788,13 @@ from __future__ import print_function
 import codecs, os, re, sys, textwrap
 for name in sys.argv[1:]:
     with codecs.open(name, 'r', 'utf-8') as f: text = f.read().replace('\r\n', '\n')
+    compile_name = name.encode('utf-8') if sys.version_info[0] < 3 else name
     lines = text.splitlines(True)
     count = 0
     for i, line in enumerate(lines):
         define = re.match(r'^define(?:\s+-?\d+)?\s+(.+)$', line)
         if define:
-            compile(define.group(1), name, 'exec')
+            compile(define.group(1), compile_name, 'exec')
             count += 1
         if re.match(r'^\s*(?:init(?:\s+-?\d+)?\s+)?python(?:\s+hide)?:\s*$', line):
             indent = len(line) - len(line.lstrip())
@@ -798,7 +802,7 @@ for name in sys.argv[1:]:
             for child in lines[i+1:]:
                 if child.strip() and len(child) - len(child.lstrip()) <= indent: break
                 block.append(child)
-            compile(textwrap.dedent(''.join(block)), name, 'exec')
+            compile(textwrap.dedent(''.join(block)), compile_name, 'exec')
             count += 1
     assert count, 'No Python block in ' + name
     print('SYNTAX PASS ' + os.path.basename(name))
@@ -835,12 +839,20 @@ def menu_checks(tag, python):
     check("Regression dialogue" in (game / "tl/ukrainian/strings.rpy").read_text(), "Translation fixture output missing")
     print("PASS %s menus a-g/l Python syntax and t launcher contract" % tag, flush=True)
     py_script(python, ASSETS / "decompile_checks.py", "fixture", game)
+    original_rpy = game / "unren_fixture_00.rpy"
+    original_rpy.write_bytes(b"# Preserve existing source before decompilation\r\n")
     text, log = batch(folder, script, "2x\r\nx\r\n", norestart=True)
     check('"--processes" "2"' in log, "UNREN_PROCESSES config did not reach decompiler")
     check("multiprocessing (2 workers)" in text + log, "Tier 2 was not used")
+    check("total=8, ok=8, skip=0, bad_header=0, error=0" in log,
+          "Missing successful decompilation counts")
+    check((game / "unren_fixture_00.rpy.org").read_bytes() ==
+          b"# Preserve existing source before decompilation\r\n", "RPY source backup damaged")
     py_script(python, ASSETS / "decompile_checks.py", "verify", game)
     print("PASS %s --norestart + option 2 CAB + Tier 2 decompile counts" % tag, flush=True)
     batch(folder, script, "rx\r\nx\r\n")
+    check(original_rpy.read_bytes() == b"# Preserve existing source before decompilation\r\n",
+          "Original RPY source not restored")
     for name, digest in originals.items():
         check(hashlib.sha256((game / name).read_bytes()).digest() == digest, "Restore corruption")
         check(not (game / (name + ".org")).exists(), "Restore left backup")

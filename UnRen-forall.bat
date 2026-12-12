@@ -725,7 +725,7 @@ set "UNREN_PREFIX_LEN=0"
 for /l %%N in (0,1,1024) do if not "!UNREN_PREFIX:~%%N,1!" == "" set /a UNREN_PREFIX_LEN=%%N+1
 :: Analysis of debug arguments
 if /i "!UNREN_START_ARG3!" == "-d" (
-    set "DEBUG_STDOUT=!UNRENLOG!"
+    set "DEBUG_STDOUT=!UNREN_TMP!\debug-stdout.log"
     set "DEBUGLEVEL=1"
     set "NOCLS=1"
     echo("!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,5000)" >> "!UNRENLOG!"
@@ -733,7 +733,7 @@ if /i "!UNREN_START_ARG3!" == "-d" (
 )
 if /i "!UNREN_START_ARG3!" == "-dd" (
     echo(on
-    set "DEBUG_STDOUT=!UNRENLOG!"
+    set "DEBUG_STDOUT=!UNREN_TMP!\debug-stdout.log"
     set "DEBUGLEVEL=2"
     set "NOCLS=1"
     echo("!PWRSHELL!" -NoProfile -Command "$h = Get-Host; $h.UI.RawUI.BufferSize = New-Object Management.Automation.Host.Size(!NEW_COLS!,9000)" >> "!UNRENLOG!"
@@ -891,7 +891,6 @@ If exist "!UNREN_TMP!\!BASENAME!.log" (
 )
 set "UNRENLOG=!UNREN_FINAL_LOG!"
 set "UNREN_FINAL_LOG="
-if not "!DEBUG_STDOUT!" == "nul" set "DEBUG_STDOUT=!UNRENLOG!"
 set "UNRENLOG=!UNRENLOG:"=!"
 set "LOGCHK.en=Please check the "!UNRENLOG!" for details."
 set "LOGCHK.fr=Veuillez consulter le "!UNRENLOG!" pour plus de détails."
@@ -6251,6 +6250,9 @@ if not defined WT_SESSION if defined ORIG_COLS if defined ORIG_LINES (
 :: Remove old bug entries
 "!REGEXE!" delete "HKCU\Console\MyScript" /f 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
 "!REGEXE!" delete "HKCU\Console\UnRen-forall.bat" /f 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
+
+:: Merge debug stdout after all commands have closed their log handles.
+if not "!DEBUG_STDOUT!" == "nul" if exist "!DEBUG_STDOUT!" type "!DEBUG_STDOUT!" >>"!UNRENLOG!" 2>&1
 
 if defined UNREN_TMP if exist "!UNREN_TMP!\." rd /s /q "!UNREN_TMP!" >nul 2>&1
 
