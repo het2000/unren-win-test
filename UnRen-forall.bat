@@ -6479,6 +6479,8 @@ set "unren_out_PROCESSALL="
 set "unren_out_OVERWRITE="
 set "unren_out_NOBACKUP="
 set "unren_out__7ZIPLOC="
+set "unren_out_UNREN_PROCESSES=%UNREN_PROCESSES%"
+set "unren_out_UNREN_EXTRACT_THREADS=%UNREN_EXTRACT_THREADS%"
 if defined LNG set "unren_out_LNG=%LNG:^=^^%"
 if defined unren_out_LNG set "unren_out_LNG=%unren_out_LNG:!=^!%"
 if defined MDEFS set "unren_out_MDEFS=%MDEFS:^=^^%"
@@ -6495,7 +6497,7 @@ if defined NOBACKUP set "unren_out_NOBACKUP=%NOBACKUP:^=^^%"
 if defined unren_out_NOBACKUP set "unren_out_NOBACKUP=%unren_out_NOBACKUP:!=^!%"
 if defined _7ZIPLOC set "unren_out__7ZIPLOC=%_7ZIPLOC:^=^^%"
 if defined unren_out__7ZIPLOC set "unren_out__7ZIPLOC=%unren_out__7ZIPLOC:!=^!%"
-endlocal & set "LNG=%unren_out_LNG%"!UNREN_EMPTY! & set "MDEFS=%unren_out_MDEFS%"!UNREN_EMPTY! & set "MDEFS2=%unren_out_MDEFS2%"!UNREN_EMPTY! & set "CTIME=%unren_out_CTIME%"!UNREN_EMPTY! & set "PROCESSALL=%unren_out_PROCESSALL%"!UNREN_EMPTY! & set "OVERWRITE=%unren_out_OVERWRITE%"!UNREN_EMPTY! & set "NOBACKUP=%unren_out_NOBACKUP%"!UNREN_EMPTY! & set "_7ZIPLOC=%unren_out__7ZIPLOC%"!UNREN_EMPTY!
+endlocal & set "LNG=%unren_out_LNG%"!UNREN_EMPTY! & set "MDEFS=%unren_out_MDEFS%"!UNREN_EMPTY! & set "MDEFS2=%unren_out_MDEFS2%"!UNREN_EMPTY! & set "CTIME=%unren_out_CTIME%"!UNREN_EMPTY! & set "PROCESSALL=%unren_out_PROCESSALL%"!UNREN_EMPTY! & set "OVERWRITE=%unren_out_OVERWRITE%"!UNREN_EMPTY! & set "NOBACKUP=%unren_out_NOBACKUP%"!UNREN_EMPTY! & set "_7ZIPLOC=%unren_out__7ZIPLOC%"!UNREN_EMPTY! & set "UNREN_PROCESSES=%unren_out_UNREN_PROCESSES%"!UNREN_EMPTY! & set "UNREN_EXTRACT_THREADS=%unren_out_UNREN_EXTRACT_THREADS%"!UNREN_EMPTY!
 set "unren_cfg_file="
 exit /b
 
@@ -6525,7 +6527,7 @@ exit /b
 :unren_config_parsed
 setlocal EnableDelayedExpansion
 set "unren_cfg_canonical="
-for %%N in (LNG MDEFS MDEFS2 CTIME PROCESSALL OVERWRITE NOBACKUP _7ZIPLOC) do (
+for %%N in (LNG MDEFS MDEFS2 CTIME PROCESSALL OVERWRITE NOBACKUP _7ZIPLOC UNREN_PROCESSES UNREN_EXTRACT_THREADS) do (
     if /i "!unren_cfg_name!" == "%%N" set "unren_cfg_canonical=%%N"
 )
 if not defined unren_cfg_canonical (
@@ -6535,7 +6537,7 @@ if not defined unren_cfg_canonical (
     exit /b
 )
 set "unren_cfg_num_ok=1"
-for %%N in (CTIME PROCESSALL OVERWRITE NOBACKUP) do (
+for %%N in (CTIME PROCESSALL OVERWRITE NOBACKUP UNREN_PROCESSES UNREN_EXTRACT_THREADS) do (
     if "!unren_cfg_canonical!" == "%%N" (
         if not defined unren_cfg_val set "unren_cfg_num_ok=0"
         if defined unren_cfg_val for /f "delims=0123456789" %%D in ("!unren_cfg_val!") do set "unren_cfg_num_ok=0"
