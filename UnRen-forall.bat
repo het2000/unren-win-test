@@ -43,10 +43,13 @@ if "%~1" == "--norelaunch" (
 set "UNREN_EMPTY="
 set "UNREN_PYBOOT=import sys,os,ctypes,runpy;from ctypes import wintypes;c=ctypes.windll.kernel32.GetCommandLineW;c.restype=wintypes.LPWSTR;p=ctypes.windll.shell32.CommandLineToArgvW;p.argtypes=[wintypes.LPCWSTR,ctypes.POINTER(ctypes.c_int)];p.restype=ctypes.POINTER(wintypes.LPWSTR);n=ctypes.c_int();v=p(c(),ctypes.byref(n));a=[v[i] for i in range(n.value)];sys.argv=a[a.index('-c')+2:];sys.stdout=__import__('codecs').getwriter('utf-8')(sys.stdout) if sys.version_info[0]==2 else sys.stdout;sys.stderr=__import__('codecs').getwriter('utf-8')(sys.stderr) if sys.version_info[0]==2 else sys.stderr;sys.path.insert(0,os.path.dirname(sys.argv[0]));runpy.run_path(sys.argv[0],run_name='__main__')"
 setlocal EnableDelayedExpansion
+python -E -c "import os;print('INPUT_STAGE before-query',os.lseek(0,0,1))"
 :: Get the current code page
 (for /f "tokens=2 delims=:" %%a in ('""!SystemRoot!\System32\chcp.com""') do set "OLD_CP=%%a") <nul
+python -E -c "import os;print('INPUT_STAGE after-query',os.lseek(0,0,1))"
 :: Switch to code page 65001 for UTF-8
 "!SystemRoot!\System32\chcp.com" 65001 <nul >nul
+python -E -c "import os;print('INPUT_STAGE after-switch',os.lseek(0,0,1))"
 if not defined TEMP (
     echo(Fatal: TEMP environment variable is not defined.>&2
     endlocal & endlocal & exit /b 1
@@ -133,6 +136,7 @@ if defined LNG call :lngtest
 
 if not defined LNG call :CheckLanguage
 
+python -E -c "import os;print('INPUT_STAGE after-language',os.lseek(0,0,1))"
 call :CheckPowershell
 
 :: Instant timestamp without spawning wmic.exe or powershell.exe
@@ -399,6 +403,7 @@ if not defined WT_SESSION (
 )
 
 :: Run only one time
+python -E -c "import os;print('INPUT_STAGE after-mode',os.lseek(0,0,1))"
 :thanks
 set "thanks1.en=A font must be installed to display the script correctly."
 set "thanks1.fr=Une police doit être installée pour afficher correctement le script."
@@ -665,6 +670,7 @@ if "!TEMPDIR!" == "" (
     echo(!setpath1.%LNG%!
     echo(!setpath2.%LNG%!
     echo.
+python -E -c "import os;print('INPUT_STAGE before-path',os.lseek(0,0,1))"
     set /p "WORKDIR=!setpath3.%LNG%!"
     if defined WORKDIR set "WORKDIR=!WORKDIR:"=!"
     if not defined WORKDIR set "WORKDIR=!UNREN_CWD!"
@@ -968,6 +974,7 @@ if "!PYTHONMAJOR!" == "3" (
     set "unren_pymin="
     set "unren_pymin_ok="
 )
+python -E -c "import os;print('INPUT_STAGE before-version',os.lseek(0,0,1))"
 call :CheckRenPyVersion
 
 
@@ -1445,6 +1452,7 @@ echo(       -) !CYA!!choice-.%LNG%!!RES!
 echo.
 echo(       x) !YEL!!choicex.%LNG%!!RES!
 
+python -E -c "import os;print('INPUT_STAGE before-menu',os.lseek(0,0,1))"
 :: Reading the selection
 echo.
 echo.
