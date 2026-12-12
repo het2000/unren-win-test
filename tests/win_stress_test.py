@@ -784,7 +784,7 @@ SYNTAX_CHECK = r'''
 from __future__ import print_function
 import codecs, os, re, sys, textwrap
 for name in sys.argv[1:]:
-    with codecs.open(name, 'r', 'utf-8') as f: text = f.read()
+    with codecs.open(name, 'r', 'utf-8') as f: text = f.read().replace('\r\n', '\n')
     lines = text.splitlines(True)
     count = 0
     for i, line in enumerate(lines):

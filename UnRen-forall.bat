@@ -5866,6 +5866,13 @@ for /f "tokens=1,2 delims=." %%b in ("!pythonvers!") do (
     set "pythonminor=%%c"
 )
 
+REM Python 2 initializes its stdlib through ANSI Windows paths before our Unicode bootstrap.
+if "!pythonmajor!" == "2" (
+    for %%P in ("!pythonhome!") do set "pythonhome=%%~sP"
+    set "pythongame=!pythonhome!\python.exe"
+    set "pythonpath=!pythonhome!"
+)
+
 set "rpatool_new=n"
 set "unrpyc_new=n"
 :: Priority to Python 3.x if present
@@ -5913,6 +5920,7 @@ if not exist "!pythonpath!" (
     set "UNREN_A1=3"
     call :exitn
 ) else (
+    if "!pythonmajor!" == "2" for %%P in ("!pythonpath!") do set "pythonpath=%%~sP"
     set "pythonpath=!pythonhome!;!pythonpath!;!pythonpath!\site-packages"
     set "UNREN_A1=!OK!"
     set "UNREN_A2=!python2.%LNG%! !YEL!!PYTHONVERS!!RES!"
