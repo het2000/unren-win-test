@@ -1,0 +1,28 @@
+name: Test BAT on Real Windows
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows-cmd-test:
+    runs-on: windows-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare test folder
+        shell: pwsh
+        run: |
+          $dir = "C:\test_work\Ігри\My Game (0.77) & Test!"
+          New-Item -ItemType Directory -Force -Path "$dir\game" | Out-Null
+          Copy-Item "UnRen-forall.bat" "$dir\UnRen-forall (1) & тест!.bat"
+
+      - name: Run BAT in real cmd.exe
+        shell: cmd
+        run: |
+          cd /d "C:\test_work\Ігри\My Game (0.77) & Test!"
+          (
+            echo.
+            echo x
+          ) > inputs.txt
+          cmd /c "UnRen-forall (1) & тест!.bat" < inputs.txt
