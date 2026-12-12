@@ -14,43 +14,65 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Prepare test folder with Python & RenPy layout
+      - name: Prepare simple and adversarial test folders
         shell: pwsh
         run: |
-          $dir = "C:\test_work\Ігри\My Game (0.77) & Test!"
-          New-Item -ItemType Directory -Force -Path "$dir\game", "$dir\lib", "$dir\renpy" | Out-Null
-          Set-Content -Path "$dir\renpy\vc_version.py" -Value "branch = 'main'`nversion = '8.3.2.24090902'`nvc_version = 24090902" -Encoding UTF8
-          Set-Content -Path "$dir\renpy\__init__.py" -Value "from .vc_version import version, vc_version`nversion_tuple = (8, 3, 2, 24090902)" -Encoding UTF8
-          Copy-Item "UnRen-forall.bat" "$dir\UnRen-forall (1) & тест!.bat"
+          $dirs = @(
+            @{ Path = "C:\test_simple"; Bat = "UnRen-forall.bat" },
+            @{ Path = "C:\test_adv\Ігри\My Game (0.77) & Test!"; Bat = "UnRen-forall (1) & тест!.bat" }
+          )
+          foreach ($d in $dirs) {
+            $p = $d.Path
+            New-Item -ItemType Directory -Force -Path "$p\game", "$p\lib", "$p\renpy" | Out-Null
+            Set-Content -Path "$p\renpy\vc_version.py" -Value "branch = 'main'`nversion = '8.3.2.24090902'`nvc_version = 24090902" -Encoding UTF8
+            Set-Content -Path "$p\renpy\__init__.py" -Value "from .vc_version import version, vc_version`nversion_tuple = (8, 3, 2, 24090902)" -Encoding UTF8
+            Copy-Item "UnRen-forall.bat" (Join-Path $p $d.Bat)
+          }
 
-      - name: Run BAT in real cmd.exe
+      - name: Run Test A (simple path)
+        shell: cmd
+        run: |
+          cd /d "C:\test_simple"
+          (
+            echo.
+            echo x
+          ) > inputs.txt
+          call "UnRen-forall.bat" < inputs.txt > run_out.txt 2>&1
+          echo TEST_A_EXIT=%ERRORLEVEL%
+
+      - name: Run Test B (adversarial Cyrillic + symbols)
+        if: always()
         shell: cmd
         run: |
           chcp 65001 >nul
-          cd /d "C:\test_work\Ігри\My Game (0.77) & Test!"
+          cd /d "C:\test_adv\Ігри\My Game (0.77) & Test!"
           (
             echo.
             echo x
           ) > inputs.txt
           call "UnRen-forall (1) & тест!.bat" < inputs.txt > run_out.txt 2>&1
-          echo EXIT_CODE=%ERRORLEVEL%
+          echo TEST_B_EXIT=%ERRORLEVEL%
 
-      - name: Show raw output and UnRen log
+      - name: Show outputs and temp logs
         if: always()
         shell: pwsh
         run: |
-          $dir = "C:\test_work\Ігри\My Game (0.77) & Test!"
-          Write-Host "=== STDOUT/STDERR ==="
-          if (Test-Path "$dir\run_out.txt") {
-            $raw = [IO.File]::ReadAllText("$dir\run_out.txt")
-            Write-Output ([regex]::Replace($raw, '\x1b\[[0-9;?]*[A-Za-z]', ''))
-          } else {
-            Write-Host "NO run_out.txt"
+          foreach ($p in @("C:\test_simple", "C:\test_adv\Ігри\My Game (0.77) & Test!")) {
+            Write-Host "================ $p ================"
+            if (Test-Path "$p\run_out.txt") {
+              $raw = [IO.File]::ReadAllText("$p\run_out.txt")
+              Write-Output ([regex]::Replace($raw, '\x1b\[[0-9;?]*[A-Za-z]', ''))
+            } else {
+              Write-Host "NO run_out.txt"
+            }
           }
-          Write-Host "=== LOG FILES ==="
-          Get-ChildItem -Path $dir -Filter "*.log" -ErrorAction SilentlyContinue | ForEach-Object {
-            Write-Host "--- $($_.Name) ---"
-            Get-Content $_.FullName
+          Write-Host "================ TEMP UNREN DIRS & LOGS ================"
+          Get-ChildItem -Path $env:TEMP -Filter "UnRen_*" -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "DIR: $($_.FullName)"
+            Get-ChildItem $_.FullName -Recurse -File | ForEach-Object {
+              Write-Host "  FILE: $($_.Name) ($($_.Length) bytes)"
+              if ($_.Extension -in '.log','.txt') {
+                Get-Content $_.FullName | ForEach-Object { "    $_" }
+              }
+            }
           }
-          Write-Host "=== LEFTOVER TEMP DIRS ==="
-          Get-ChildItem -Path $env:TEMP -Filter "UnRen_*" -ErrorAction SilentlyContinue | Select-Object Name
