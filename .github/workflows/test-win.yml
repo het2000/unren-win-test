@@ -32,4 +32,25 @@ jobs:
             echo.
             echo x
           ) > inputs.txt
-          call "UnRen-forall (1) & тест!.bat" < inputs.txt
+          call "UnRen-forall (1) & тест!.bat" < inputs.txt > run_out.txt 2>&1
+          echo EXIT_CODE=%ERRORLEVEL%
+
+      - name: Show raw output and UnRen log
+        if: always()
+        shell: pwsh
+        run: |
+          $dir = "C:\test_work\Ігри\My Game (0.77) & Test!"
+          Write-Host "=== STDOUT/STDERR ==="
+          if (Test-Path "$dir\run_out.txt") {
+            $raw = [IO.File]::ReadAllText("$dir\run_out.txt")
+            Write-Output ([regex]::Replace($raw, '\x1b\[[0-9;?]*[A-Za-z]', ''))
+          } else {
+            Write-Host "NO run_out.txt"
+          }
+          Write-Host "=== LOG FILES ==="
+          Get-ChildItem -Path $dir -Filter "*.log" -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "--- $($_.Name) ---"
+            Get-Content $_.FullName
+          }
+          Write-Host "=== LEFTOVER TEMP DIRS ==="
+          Get-ChildItem -Path $env:TEMP -Filter "UnRen_*" -ErrorAction SilentlyContinue | Select-Object Name
