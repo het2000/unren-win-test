@@ -4,75 +4,22 @@ on:
   workflow_dispatch:
 
 jobs:
-  windows-cmd-test:
+  inspect-bat:
     runs-on: windows-latest
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Prepare simple and adversarial test folders
+      - name: Print lines 200-580 and reg queries
         shell: pwsh
         run: |
-          $dirs = @(
-            @{ Path = "C:\test_simple"; Bat = "UnRen-forall.bat" },
-            @{ Path = "C:\test_adv\Ігри\My Game (0.77) & Test!"; Bat = "UnRen-forall (1) & тест!.bat" }
-          )
-          foreach ($d in $dirs) {
-            $p = $d.Path
-            New-Item -ItemType Directory -Force -Path "$p\game", "$p\lib", "$p\renpy" | Out-Null
-            Set-Content -Path "$p\renpy\vc_version.py" -Value "branch = 'main'`nversion = '8.3.2.24090902'`nvc_version = 24090902" -Encoding UTF8
-            Set-Content -Path "$p\renpy\__init__.py" -Value "from .vc_version import version, vc_version`nversion_tuple = (8, 3, 2, 24090902)" -Encoding UTF8
-            Copy-Item "UnRen-forall.bat" (Join-Path $p $d.Bat)
-          }
-
-      - name: Run Test A (simple path)
-        shell: cmd
-        run: |
-          cd /d "C:\test_simple"
-          (
-            echo.
-            echo x
-          ) > inputs.txt
-          call "UnRen-forall.bat" < inputs.txt > run_out.txt 2>&1
-          echo TEST_A_EXIT=%ERRORLEVEL%
-
-      - name: Run Test B (adversarial Cyrillic + symbols)
-        if: always()
-        shell: cmd
-        run: |
-          chcp 65001 >nul
-          cd /d "C:\test_adv\Ігри\My Game (0.77) & Test!"
-          (
-            echo.
-            echo x
-          ) > inputs.txt
-          call "UnRen-forall (1) & тест!.bat" < inputs.txt > run_out.txt 2>&1
-          echo TEST_B_EXIT=%ERRORLEVEL%
-
-      - name: Show outputs and temp logs
-        if: always()
-        shell: pwsh
-        run: |
-          foreach ($p in @("C:\test_simple", "C:\test_adv\Ігри\My Game (0.77) & Test!")) {
-            Write-Host "================ $p ================"
-            if (Test-Path "$p\run_out.txt") {
-              $raw = [IO.File]::ReadAllText("$p\run_out.txt")
-              Write-Output ([regex]::Replace($raw, '\x1b\[[0-9;?]*[A-Za-z]', ''))
-            } else {
-              Write-Host "NO run_out.txt"
+          $ls = [IO.File]::ReadAllLines('UnRen-forall.bat', (New-Object Text.UTF8Encoding $false))
+          Write-Host "=== REG CALLS ==="
+          for ($i=0; $i -lt $ls.Count; $i++) {
+            if ($ls[$i] -match '\breg\s+(query|add|delete)\b') {
+              "{0,4}: {1}" -f ($i+1), $ls[$i]
             }
           }
-          Write-Host "================ TEMP UNREN DIRS & LOGS ================"
-          Get-ChildItem -Path $env:TEMP -Filter "UnRen_*" -ErrorAction SilentlyContinue | ForEach-Object {
-            Write-Host "DIR: $($_.FullName)"
-            Get-ChildItem $_.FullName -Recurse -File | ForEach-Object {
-              Write-Host "  FILE: $($_.Name) ($($_.Length) bytes)"
-              if ($_.Extension -in '.log','.txt') {
-                Get-Content $_.FullName | ForEach-Object { "    $_" }
-              }
-            }
+          Write-Host "=== LINES 200-580 ==="
+          for ($i=199; $i -lt [Math]::Min(580, $ls.Count); $i++) {
+            "{0,4}: {1}" -f ($i+1), $ls[$i]
           }
