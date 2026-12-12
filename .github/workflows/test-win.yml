@@ -25,6 +25,7 @@ jobs:
           foreach ($d in $dirs) {
             $p = $d.Path
             New-Item -ItemType Directory -Force -Path "$p\game", "$p\lib", "$p\renpy" | Out-Null
+            New-Item -ItemType Junction -Path "$p\lib\py3-windows-x86_64" -Target $env:pythonLocation | Out-Null
             Set-Content -Path "$p\renpy\vc_version.py" -Value "branch = 'main'`nversion = '8.3.2.24090902'`nvc_version = 24090902" -Encoding UTF8
             Set-Content -Path "$p\renpy\__init__.py" -Value "from .vc_version import version, vc_version`nversion_tuple = (8, 3, 2, 24090902)" -Encoding UTF8
             Copy-Item "UnRen-forall.bat" (Join-Path $p $d.Bat)
