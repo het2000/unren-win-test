@@ -300,6 +300,10 @@ def choice_checks(directory, root):
         env = os.environ.copy()
         env['UNREN_CHOICE_FILE'] = result_file
         env['UNREN_CHOICE_NONCE'] = 'nonce-%d' % number
+        if sys.version_info[0] < 3:
+            env = dict((key.encode('mbcs') if isinstance(key, unicode) else key,
+                        value.encode('mbcs') if isinstance(value, unicode) else value)
+                       for key, value in env.items())
         proc = subprocess.Popen([sys.executable, script] + arguments, cwd=root,
                                 env=env, stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -768,7 +772,9 @@ def batch(folder, script, inputs, outside=False, norestart=False):
     for forbidden in ("Traceback (most recent call last)", "No module named '_multiprocessing'",
                       "No module named _multiprocessing", "was unexpected at this time",
                       "is not recognized as an internal", "Fatal error. UnRen"):
-        check(forbidden not in text + log, forbidden + "\n" + (text + log)[-4500:])
+        combined = text + log
+        index = combined.find(forbidden)
+        check(index == -1, forbidden + "\n" + combined[max(0, index - 200):index + 1800])
     check(str(folder) in log, "WORKDIR did not reach log")
     check("12.12.2026 at 09:08:07" in log, "Localized date/time logging failed")
     return text, log
@@ -920,6 +926,8 @@ def cab_fallback(tag, python):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
     check(os.name == "nt", "This suite must execute live on Windows")
     check(sys.version_info[:2] == (3, 11), "Suite orchestrator must use Python 3.11")
     py2 = r"C:\Python27\python.exe"
