@@ -20,6 +20,7 @@
 :: unrpyc - https://github.com/CensoredUsername/unrpyc (v1.3.2 & v2.0.4)
 
 
+python -E -c "import os;print('UNREN_EARLY setlocal DisableDelayedExpansi',os.lseek(0,0,1))"
 setlocal DisableDelayedExpansion
 set "UNREN_SELF=%~f0"
 set "SCRIPTDIR=%~dp0"
@@ -133,8 +134,10 @@ if defined LNG call :lngtest
 
 if not defined LNG call :CheckLanguage
 
+python -E -c "import os;print('UNREN_EARLY call CheckPowershell',os.lseek(0,0,1))"
 call :CheckPowershell
 
+python -E -c "import os;print('UNREN_EARLY  Instant timestamp',os.lseek(0,0,1))"
 :: Instant timestamp without spawning wmic.exe or powershell.exe
 set "formatted_date=!DATE!"
 set "formatted_time=!TIME: =0!"
@@ -372,6 +375,7 @@ if defined WT_SESSION if not "!UNREN_START_ARG1!" == "--norelaunch" if not "!UNR
     endlocal & endlocal & exit /b
 )
 
+python -E -c "import os;print('UNREN_EARLY if not defined WT_SESSION (',os.lseek(0,0,1))"
 if not defined WT_SESSION (
     REM Set the cmd screen size with backup of old settings
     set "count=0"
@@ -397,6 +401,7 @@ if not defined WT_SESSION (
 )
 
 :: Run only one time
+python -E -c "import os;print('UNREN_EARLY thanks',os.lseek(0,0,1))"
 :thanks
 set "thanks1.en=A font must be installed to display the script correctly."
 set "thanks1.fr=Une police doit être installée pour afficher correctement le script."
@@ -600,6 +605,7 @@ if defined OLD_WEIGHT (
 
 "!REGEXE!" add "HKCU\Software\UnRen" /v Thanks /t REG_DWORD /d 1 /f >nul
 
+python -E -c "import os;print('UNREN_EARLY nothanks',os.lseek(0,0,1))"
 :nothanks
 cls
 
