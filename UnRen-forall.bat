@@ -663,7 +663,9 @@ if "!TEMPDIR!" == "" (
     echo(!setpath1.%LNG%!
     echo(!setpath2.%LNG%!
     echo.
+    python -E -c "import os;print('UNREN_PATH_INPUT_POSITION',os.lseek(0,0,1))"
     set /p "WORKDIR=!setpath3.%LNG%!"
+    python -E -c "import os;print('UNREN_PATH_INPUT_POSITION',os.lseek(0,0,1))"
     if defined WORKDIR set "WORKDIR=!WORKDIR:"=!"
     if not defined WORKDIR set "WORKDIR=!UNREN_CWD!"
 ) else (
