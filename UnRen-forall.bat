@@ -44,9 +44,9 @@ set "UNREN_EMPTY="
 set "UNREN_PYBOOT=import sys,os,ctypes,runpy;from ctypes import wintypes;c=ctypes.windll.kernel32.GetCommandLineW;c.restype=wintypes.LPWSTR;p=ctypes.windll.shell32.CommandLineToArgvW;p.argtypes=[wintypes.LPCWSTR,ctypes.POINTER(ctypes.c_int)];p.restype=ctypes.POINTER(wintypes.LPWSTR);n=ctypes.c_int();v=p(c(),ctypes.byref(n));a=[v[i] for i in range(n.value)];sys.argv=a[a.index('-c')+2:];sys.stdout=__import__('codecs').getwriter('utf-8')(sys.stdout) if sys.version_info[0]==2 else sys.stdout;sys.stderr=__import__('codecs').getwriter('utf-8')(sys.stderr) if sys.version_info[0]==2 else sys.stderr;sys.path.insert(0,os.path.dirname(sys.argv[0]));runpy.run_path(sys.argv[0],run_name='__main__')"
 setlocal EnableDelayedExpansion
 :: Get the current code page
-for /f "tokens=2 delims=:" %%a in ('""!SystemRoot!\System32\chcp.com" ^<nul"') do set "OLD_CP=%%a"
+<nul for /f "tokens=2 delims=:" %%a in ('""!SystemRoot!\System32\chcp.com""') do set "OLD_CP=%%a"
 :: Switch to code page 65001 for UTF-8
-"!SystemRoot!\System32\chcp.com" 65001 <nul >nul
+"!SystemRoot!\System32\chcp.com" 65001 >nul
 if not defined TEMP (
     echo(Fatal: TEMP environment variable is not defined.>&2
     endlocal & endlocal & exit /b 1
@@ -157,7 +157,7 @@ set "ANYKEY.zh=按任意键退出"
 
 :: Specific check for Windows 7, as it does not support ANSI colors by default.
 ::If Ansicon is not installed, display a warning message and exit the script.
-for /f "tokens=4-5 delims=. " %%i in ('ver') do set "OSVERS=%%i.%%j"
+<nul for /f "tokens=4-5 delims=. " %%i in ('ver') do set "OSVERS=%%i.%%j"
 if "!OSVERS!" == "6.1" (
     if exist "!SystemRoot!\ansicon.exe" (
         "!SystemRoot!\ansicon.exe" -i 1>>"!DEBUG_STDOUT!" 2>>"!UNRENLOG!"
@@ -375,7 +375,7 @@ if defined WT_SESSION if not "!UNREN_START_ARG1!" == "--norelaunch" if not "!UNR
 if not defined WT_SESSION (
     REM Set the cmd screen size with backup of old settings
     set "count=0"
-    for /f "tokens=*" %%A in ('""!SystemRoot!\System32\mode.com" con"') do (
+    <nul for /f "tokens=*" %%A in ('""!SystemRoot!\System32\mode.com" con"') do (
         REM Split the line into tokens
         for %%B in (%%A) do (
             set "val=%%B"
@@ -474,10 +474,10 @@ if "!UNREN_START_ARG1!" == "--norestart" (
 )
 
 :: Save cmd.exe parameters for later use
-for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FaceName 2^>nul"') do set "OLD_FACE=%%B"
-for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FontSize 2^>nul"') do set "OLD_SIZE=%%B"
-for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FontFamily 2^>nul"') do set "OLD_FAMILY=%%B"
-for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FontWeight 2^>nul"') do set "OLD_WEIGHT=%%B"
+<nul for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FaceName 2^>nul"') do set "OLD_FACE=%%B"
+<nul for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FontSize 2^>nul"') do set "OLD_SIZE=%%B"
+<nul for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FontFamily 2^>nul"') do set "OLD_FAMILY=%%B"
+<nul for /f "tokens=2*" %%A in ('""!REGEXE!" query "HKCU\Console" /v FontWeight 2^>nul"') do set "OLD_WEIGHT=%%B"
 
 :: Set "DejaVu Sans Mono" font for better display of the message.
 :: This is done by adding registry entries. The script will be relaunched with the new settings,
@@ -5461,7 +5461,7 @@ exit /b
 
 :: Retrieves the system language via the registry
 :CheckLanguage
-for /f "tokens=3" %%A in ('""!REGEXE!" query "HKCU\Control Panel\International" /v LocaleName ^| "!SystemRoot!\System32\findstr.exe" LocaleName"') do (
+<nul for /f "tokens=3" %%A in ('""!REGEXE!" query "HKCU\Control Panel\International" /v LocaleName ^| "!SystemRoot!\System32\findstr.exe" LocaleName"') do (
     set "LOCALE=%%A"
 )
 
