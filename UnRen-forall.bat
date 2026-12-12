@@ -20,7 +20,6 @@
 :: unrpyc - https://github.com/CensoredUsername/unrpyc (v1.3.2 & v2.0.4)
 
 
-python -E -c "import os;print('UNREN_EARLY setlocal DisableDelayedExpansi',os.lseek(0,0,1))"
 setlocal DisableDelayedExpansion
 set "UNREN_SELF=%~f0"
 set "SCRIPTDIR=%~dp0"
@@ -44,12 +43,10 @@ if "%~1" == "--norelaunch" (
 set "UNREN_EMPTY="
 set "UNREN_PYBOOT=import sys,os,ctypes,runpy;from ctypes import wintypes;c=ctypes.windll.kernel32.GetCommandLineW;c.restype=wintypes.LPWSTR;p=ctypes.windll.shell32.CommandLineToArgvW;p.argtypes=[wintypes.LPCWSTR,ctypes.POINTER(ctypes.c_int)];p.restype=ctypes.POINTER(wintypes.LPWSTR);n=ctypes.c_int();v=p(c(),ctypes.byref(n));a=[v[i] for i in range(n.value)];sys.argv=a[a.index('-c')+2:];sys.stdout=__import__('codecs').getwriter('utf-8')(sys.stdout) if sys.version_info[0]==2 else sys.stdout;sys.stderr=__import__('codecs').getwriter('utf-8')(sys.stderr) if sys.version_info[0]==2 else sys.stderr;sys.path.insert(0,os.path.dirname(sys.argv[0]));runpy.run_path(sys.argv[0],run_name='__main__')"
 setlocal EnableDelayedExpansion
-python -E -c "import os;print('UNREN_STAGE before-chcp',os.lseek(0,0,1))"
 :: Get the current code page
-for /f "tokens=2 delims=:" %%a in ('""!SystemRoot!\System32\chcp.com""') do set "OLD_CP=%%a"
+for /f "tokens=2 delims=:" %%a in ('""!SystemRoot!\System32\chcp.com" ^<nul"') do set "OLD_CP=%%a"
 :: Switch to code page 65001 for UTF-8
-"!SystemRoot!\System32\chcp.com" 65001 >nul
-python -E -c "import os;print('UNREN_STAGE after-chcp',os.lseek(0,0,1))"
+"!SystemRoot!\System32\chcp.com" 65001 <nul >nul
 if not defined TEMP (
     echo(Fatal: TEMP environment variable is not defined.>&2
     endlocal & endlocal & exit /b 1
@@ -134,13 +131,10 @@ if exist "!UNREN_CFG!" call :unren_load_config
 :: Defined from external configuration file
 if defined LNG call :lngtest
 
-python -E -c "import os;print('UNREN_STAGE before-language',os.lseek(0,0,1))"
 if not defined LNG call :CheckLanguage
 
-python -E -c "import os;print('UNREN_EARLY call CheckPowershell',os.lseek(0,0,1))"
 call :CheckPowershell
 
-python -E -c "import os;print('UNREN_EARLY  Instant timestamp',os.lseek(0,0,1))"
 :: Instant timestamp without spawning wmic.exe or powershell.exe
 set "formatted_date=!DATE!"
 set "formatted_time=!TIME: =0!"
@@ -378,7 +372,6 @@ if defined WT_SESSION if not "!UNREN_START_ARG1!" == "--norelaunch" if not "!UNR
     endlocal & endlocal & exit /b
 )
 
-python -E -c "import os;print('UNREN_EARLY if not defined WT_SESSION (',os.lseek(0,0,1))"
 if not defined WT_SESSION (
     REM Set the cmd screen size with backup of old settings
     set "count=0"
@@ -404,7 +397,6 @@ if not defined WT_SESSION (
 )
 
 :: Run only one time
-python -E -c "import os;print('UNREN_EARLY thanks',os.lseek(0,0,1))"
 :thanks
 set "thanks1.en=A font must be installed to display the script correctly."
 set "thanks1.fr=Une police doit être installée pour afficher correctement le script."
@@ -608,7 +600,6 @@ if defined OLD_WEIGHT (
 
 "!REGEXE!" add "HKCU\Software\UnRen" /v Thanks /t REG_DWORD /d 1 /f >nul
 
-python -E -c "import os;print('UNREN_EARLY nothanks',os.lseek(0,0,1))"
 :nothanks
 cls
 
@@ -672,9 +663,7 @@ if "!TEMPDIR!" == "" (
     echo(!setpath1.%LNG%!
     echo(!setpath2.%LNG%!
     echo.
-    python -E -c "import os;print('UNREN_PATH_INPUT_POSITION',os.lseek(0,0,1))"
     set /p "WORKDIR=!setpath3.%LNG%!"
-    python -E -c "import os;print('UNREN_PATH_INPUT_POSITION',os.lseek(0,0,1))"
     if defined WORKDIR set "WORKDIR=!WORKDIR:"=!"
     if not defined WORKDIR set "WORKDIR=!UNREN_CWD!"
 ) else (
@@ -977,7 +966,6 @@ if "!PYTHONMAJOR!" == "3" (
     set "unren_pymin="
     set "unren_pymin_ok="
 )
-"!PYTHONGAME!" -E -c "import os;print('UNREN_INPUT_POSITION',os.lseek(0,0,1))"
 call :CheckRenPyVersion
 
 
@@ -1455,14 +1443,11 @@ echo(       -) !CYA!!choice-.%LNG%!!RES!
 echo.
 echo(       x) !YEL!!choicex.%LNG%!!RES!
 
-"!PYTHONGAME!" -E -c "import os;print('UNREN_INPUT_POSITION',os.lseek(0,0,1))"
 :: Reading the selection
 echo.
 echo.
 set "OPTIONS="
 set /p "OPTIONS=!mquest.%LNG%!"
-echo(UNREN_MENU_READ=[!OPTIONS!]
-"!PYTHONGAME!" -E -c "import os;print('UNREN_INPUT_POSITION',os.lseek(0,0,1))"
 if not defined OPTIONS set "OPTIONS=!MDEFS2!"
 set "OPTIONS=!OPTIONS: =!"
 
