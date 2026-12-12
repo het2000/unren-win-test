@@ -10,19 +10,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare test folder
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare test folder with Python & RenPy layout
         shell: pwsh
         run: |
           $dir = "C:\test_work\Ігри\My Game (0.77) & Test!"
-          New-Item -ItemType Directory -Force -Path "$dir\game" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$dir\game", "$dir\lib", "$dir\renpy" | Out-Null
+          Set-Content -Path "$dir\renpy\vc_version.py" -Value "branch = 'main'`nversion = '8.3.2.24090902'`nvc_version = 24090902" -Encoding UTF8
+          Set-Content -Path "$dir\renpy\__init__.py" -Value "from .vc_version import version, vc_version`nversion_tuple = (8, 3, 2, 24090902)" -Encoding UTF8
           Copy-Item "UnRen-forall.bat" "$dir\UnRen-forall (1) & тест!.bat"
 
       - name: Run BAT in real cmd.exe
         shell: cmd
         run: |
+          chcp 65001 >nul
           cd /d "C:\test_work\Ігри\My Game (0.77) & Test!"
           (
             echo.
             echo x
           ) > inputs.txt
-          cmd /c "UnRen-forall (1) & тест!.bat" < inputs.txt
+          call "UnRen-forall (1) & тест!.bat" < inputs.txt
